@@ -29,22 +29,21 @@
 ---
 
 ### Tech
+
 Frontend
+
 - React
 - Vite
 - Typescript
 - MUI
 - Netlify (hosting)
 
-
-
 Backend
+
 - Node.js/Express
 - Prisma ORM
 - Neon Postgres
 - Render (hosting)
-
-
 
 ## Run
 

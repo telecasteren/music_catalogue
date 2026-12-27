@@ -1,6 +1,6 @@
 ## TO DO
 
--  Migrate to Prisma 7 setup (adapter-based
+- Migrate to Prisma 7 setup (adapter-based
 
 ### Future
 
