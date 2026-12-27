@@ -12,7 +12,7 @@
     "moduleResolution": "node",
     "types": ["node"],
 
-    "skipLibCheck": true,
+    "skipLibCheck": true
   },
-  "include": ["src", "../generated/prisma"],
+  "include": ["src", "../generated/prisma"]
 }

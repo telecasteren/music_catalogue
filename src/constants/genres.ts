@@ -1,0 +1,17 @@
+export const GENRES = [
+  { value: "heavy-metal", label: "Heavy Metal" },
+  { value: "rock", label: "Rock" },
+  { value: "classic-rock", label: "Classic Rock" },
+  { value: "punk-rock", label: "Punk Rock" },
+  { value: "pop-rock", label: "Pop Rock" },
+  { value: "pop", label: "Pop" },
+  { value: "electronic", label: "Electronic" },
+  { value: "folk", label: "Folk" },
+  { value: "blues", label: "Blues" },
+  { value: "country", label: "Country" },
+  { value: "reggae", label: "Reggae" },
+  { value: "funk", label: "Funk" },
+  { value: "soul", label: "Soul" },
+  { value: "jazz", label: "Jazz" },
+  { value: "classical", label: "Classical" },
+];
