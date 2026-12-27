@@ -1,89 +1,51 @@
-import { useEffect, useState } from "react";
-import Alert from "@mui/material/Alert";
-import "./css/App.css";
-import "./css/components/music-form.css";
-import MusicForm from "./components/music-form";
-import InputField from "./components/input-field";
-import PrimaryButton from "./components/primary-button";
-import type { MusicEntry } from "./utils/types";
-import { Catalogue } from "./components/catalogue/catalogue";
-import { addAlbumEntry } from "./utils/api/albums/add-album-entry";
-import { searchCatalogueEvents } from "./utils/events/search-events";
-import { Wishlist } from "./components/Wishlist";
+import { useState } from "react";
+import type { MusicEntry, NewEntry } from "./types";
+import { albumsApi } from "./api";
+import { byArtist } from "./lib/sort";
+import { useResource } from "./hooks/useResource";
+import { useSearch } from "./hooks/useSearch";
+import { useFlashMessage } from "./hooks/useFlashMessage";
+import { Catalogue } from "./components/catalogue/Catalogue";
+import { MusicForm } from "./components/catalogue/MusicForm";
+import { Wishlist } from "./components/wishlist/Wishlist";
+import { PrimaryButton } from "./components/ui/PrimaryButton";
+import { SearchBar } from "./components/ui/SearchBar";
+import { UserMessage } from "./components/ui/UserMessage";
 import {
   LibraryMusicIcon,
   LibraryAddIcon,
-  SearchIcon,
-  CheckIcon,
-  ErrorOutlineIcon,
   CakeIcon,
-} from "./components/utils/mui-icons";
+} from "./components/ui/icons";
+
+type View = "catalogue" | "wishlist";
+
+const SEARCH_FIELDS: (keyof MusicEntry)[] = [
+  "artist",
+  "album",
+  "genre",
+  "releaseYear",
+];
 
 const App = () => {
+  const [view, setView] = useState<View>("catalogue");
   const [displayForm, setDisplayForm] = useState(false);
-  const [albums, setAlbums] = useState<MusicEntry[]>([]);
-  const [results, setResults] = useState<MusicEntry[]>([]);
-  const [hasSearched, setHasSearched] = useState(false);
-  const [userMessage, setUserMessage] = useState("");
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [activeView, setActiveView] = useState<"catalogue" | "wishlist">(
-    "catalogue",
-  );
+  const albums = useResource(albumsApi, byArtist);
+  const search = useSearch(albums.items, SEARCH_FIELDS);
+  const { message, showSuccess, showError } = useFlashMessage();
 
-  useEffect(() => {
-    const fetchAlbums = async () => {
-      const response = await fetch("/albums");
-      if (!response.ok) {
-        setIsSuccess(false);
-        setUserMessage("Failed to fetch albums. " + response.statusText);
-        return;
-      }
-      const data = (await response.json()) as MusicEntry[];
-      const sortedResults = data.sort((a, b) =>
-        a.artist.localeCompare(b.artist),
-      );
-      setAlbums(sortedResults);
-    };
-    fetchAlbums();
-  }, []);
-
-  const setForm = () => {
-    setDisplayForm(true);
-  };
-
-  const setCatalogue = () => {
+  const showView = (next: View) => {
     setDisplayForm(false);
-    setActiveView("catalogue");
+    setView(next);
+    search.setQuery("");
   };
 
-  const seeWishlist = () => {
-    setDisplayForm(false);
-    setActiveView("wishlist");
-    setHasSearched(false);
-  };
-
-  const handleSearch = () => {
-    const results = searchCatalogueEvents(albums);
-    setResults(results);
-    setHasSearched(true);
-  };
-
-  const handleAddingAlbums = async (
-    albumData: Omit<MusicEntry, "id" | "addedDate">,
-  ) => {
+  const handleAddAlbum = async (entry: NewEntry<MusicEntry>) => {
     try {
-      const newAlbum = await addAlbumEntry(albumData);
-      if (newAlbum) {
-        setAlbums((prev) => [newAlbum, ...prev]);
-        setDisplayForm(false);
-        setUserMessage("Album added to collection.");
-        setIsSuccess(true);
-        setTimeout(() => setUserMessage(""), 3000);
-      }
+      await albums.add(entry);
+      setDisplayForm(false);
+      showSuccess("Album added to collection.");
     } catch (error) {
-      setUserMessage((error as Error).message);
-      setIsSuccess(false);
-      setTimeout(() => setUserMessage(""), 4000);
+      showError(`Error adding album: ${(error as Error).message}`);
     }
   };
 
@@ -91,87 +53,57 @@ const App = () => {
     <>
       <h1>GrammoFon</h1>
 
-      {activeView === "catalogue" && (
-        <div className="search-container">
-          <InputField id="search-bar" label="Search catalogue..." />
-          <PrimaryButton
-            text="Search"
-            icon={<SearchIcon />}
-            onClick={() => handleSearch()}
-          />
-        </div>
+      {view === "catalogue" && (
+        <SearchBar
+          label="Search catalogue..."
+          query={search.query}
+          onSearch={search.setQuery}
+        />
       )}
 
       <div className="action-options">
         <PrimaryButton
           text="Wishlist"
           icon={<CakeIcon />}
-          onClick={seeWishlist}
+          onClick={() => showView("wishlist")}
         />
-
         <PrimaryButton
           text="Catalogue"
           icon={<LibraryMusicIcon />}
-          onClick={setCatalogue}
+          onClick={() => showView("catalogue")}
         />
-
-        {activeView === "catalogue" && (
+        {view === "catalogue" && (
           <PrimaryButton
             text="New entry"
             icon={<LibraryAddIcon />}
-            onClick={setForm}
+            onClick={() => setDisplayForm(true)}
           />
         )}
       </div>
 
-      {userMessage && isSuccess && (
-        <Alert
-          sx={{
-            bgcolor: "#dff0d8",
-            mt: 4,
-            width: "fit-content",
-            margin: "20px auto",
-          }}
-          variant="outlined"
-          icon={<CheckIcon fontSize="inherit" />}
-          severity="success"
-        >
-          {userMessage}
-        </Alert>
+      {albums.error && (
+        <UserMessage
+          text={`Failed to fetch albums. ${albums.error}`}
+          isSuccess={false}
+        />
       )}
+      {message && <UserMessage {...message} />}
 
-      {userMessage && !isSuccess && (
-        <Alert
-          sx={{
-            bgcolor: "#f2dede",
-            color: "red !important",
-            mt: 4,
-            width: "fit-content",
-            margin: "20px auto",
-          }}
-          variant="outlined"
-          icon={<ErrorOutlineIcon fontSize="inherit" />}
-          severity="error"
-        >
-          {userMessage}
-        </Alert>
-      )}
-
-      {displayForm && <MusicForm onSubmit={handleAddingAlbums} />}
+      {displayForm && <MusicForm onSubmit={handleAddAlbum} />}
 
       {!displayForm &&
-        activeView === "catalogue" &&
-        (hasSearched ? (
-          results.length > 0 ? (
-            <Catalogue albums={results} />
-          ) : (
-            <div>No results found</div>
-          )
+        view === "catalogue" &&
+        (search.query && search.results.length === 0 ? (
+          <div>No results found</div>
         ) : (
-          <Catalogue albums={albums} />
+          <Catalogue
+            key={search.query}
+            albums={search.results}
+            onDelete={albums.remove}
+          />
         ))}
 
-      {!displayForm && activeView === "wishlist" && <Wishlist />}
+      {!displayForm && view === "wishlist" && <Wishlist />}
     </>
   );
 };
