@@ -3,9 +3,9 @@ import cors from "cors";
 import "dotenv/config";
 import albumRoutes from "./routes/albums";
 import wishlistRoutes from "./routes/wishlist";
+import { errorHandler } from "./lib/errors";
 
 const app = express();
-// const PORT = 4000;
 const PORT = Number(process.env.PORT) || 4000;
 
 app.use(cors());
@@ -15,6 +15,7 @@ app.use("/wishlist", wishlistRoutes);
 app.get("/health", (_, res) => {
   res.json({ status: "OK" });
 });
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
