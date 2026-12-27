@@ -1,66 +1,31 @@
 import { Router } from "express";
-import { PrismaClient } from "../../generated/prisma/client";
+import { prisma } from "../db";
+import { HttpError } from "../lib/errors";
+import { parseEntry, parseId, sameEntry } from "../lib/entries";
 
 const router = Router();
-const prisma = new PrismaClient();
 
-// GET /wishlist
-router.get("/", async (_, res) => {
-  try {
-    const wishlist = await prisma.wishList.findMany({
-      orderBy: {
-        artist: "desc",
-      },
-    });
-    res.json(wishlist);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal Server Error" });
-  }
+router.get("/", async (_req, res) => {
+  const wishlist = await prisma.wishList.findMany({
+    orderBy: { artist: "asc" },
+  });
+  res.json(wishlist);
 });
 
-// POST /wishlist
 router.post("/", async (req, res) => {
-  try {
-    const { artist, album } = req.body;
+  const entry = parseEntry(req.body);
 
-    const trimmedArtist = artist.trim();
-    const trimmedAlbum = album.trim();
-
-    const existingList = await prisma.wishList.findFirst({
-      where: {
-        artist: { equals: trimmedArtist, mode: "insensitive" },
-        album: { equals: trimmedAlbum, mode: "insensitive" },
-      },
-    });
-
-    if (existingList) {
-      return res
-        .status(409)
-        .json({ error: "Album already exists in wishlist" });
-    }
-
-    const newList = await prisma.wishList.create({
-      data: { artist: trimmedArtist, album: trimmedAlbum },
-    });
-    res.status(201).json(newList);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Internal Server Error" });
+  if (await prisma.wishList.findFirst({ where: sameEntry(entry) })) {
+    throw new HttpError(409, "Album already exists in wishlist");
   }
+
+  const item = await prisma.wishList.create({ data: entry });
+  res.status(201).json(item);
 });
 
-// DELETE /wishlist/:id
 router.delete("/:id", async (req, res) => {
-  const id = Number(req.params.id);
-
-  try {
-    await prisma.wishList.delete({ where: { id } });
-    res.status(200).json({ message: "Album deleted from wishlist" });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: "Failed to delete album from wishlist" });
-  }
+  await prisma.wishList.delete({ where: { id: parseId(req.params.id) } });
+  res.json({ message: "Album deleted from wishlist" });
 });
 
 export default router;
