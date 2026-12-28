@@ -13,11 +13,14 @@ import { DeleteButton } from "../ui/DeleteButton";
 import { SeeMoreButton } from "../ui/SeeMoreButton";
 import { AddIcon } from "../ui/icons";
 import { WishlistForm } from "./WishlistForm";
-import { Box } from "@mui/material";
 
 const SEARCH_FIELDS: (keyof WishlistEntry)[] = ["artist", "album"];
 
-export const Wishlist = () => {
+interface WishlistProps {
+  isAdmin: boolean;
+}
+
+export const Wishlist = ({ isAdmin }: WishlistProps) => {
   const [displayForm, setDisplayForm] = useState(false);
   const wishlist = useResource(wishlistApi, byArtist);
   const search = useSearch(wishlist.items, SEARCH_FIELDS);
@@ -60,14 +63,16 @@ export const Wishlist = () => {
       <h1>Wishlist</h1>
       <p>A list of records I want to acquire.</p>
 
-      <Box className="admin-only">
-        <PrimaryButton
-          text="Add new entry"
-          icon={<AddIcon />}
-          onClick={() => setDisplayForm(true)}
-        />
-        {displayForm && <WishlistForm onSubmit={handleAdd} />}
-      </Box>
+      {isAdmin && (
+        <>
+          <PrimaryButton
+            text="Add new entry"
+            icon={<AddIcon />}
+            onClick={() => setDisplayForm(true)}
+          />
+          {displayForm && <WishlistForm onSubmit={handleAdd} />}
+        </>
+      )}
 
       <SearchBar
         label="Search wishlist..."
@@ -91,10 +96,12 @@ export const Wishlist = () => {
         {pagination.visible.map((entry) => (
           <li key={entry.id}>
             {entry.artist} - {entry.album}
-            <DeleteButton
-              label={`Delete ${entry.artist} - ${entry.album}`}
-              onClick={() => handleDelete(entry)}
-            />
+            {isAdmin && (
+              <DeleteButton
+                label={`Delete ${entry.artist} - ${entry.album}`}
+                onClick={() => handleDelete(entry)}
+              />
+            )}
           </li>
         ))}
       </ul>

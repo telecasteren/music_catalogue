@@ -9,10 +9,11 @@ import { CatalogueTable, type SortKey } from "./CatalogueTable";
 
 interface CatalogueProps {
   albums: MusicEntry[];
+  isAdmin: boolean;
   onDelete: (id: number) => Promise<void>;
 }
 
-export const Catalogue = ({ albums, onDelete }: CatalogueProps) => {
+export const Catalogue = ({ albums, isAdmin, onDelete }: CatalogueProps) => {
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const { message, showSuccess, showError } = useFlashMessage();
@@ -52,6 +53,7 @@ export const Catalogue = ({ albums, onDelete }: CatalogueProps) => {
       {message && <UserMessage {...message} />}
 
       <CatalogueTable
+        isAdmin={isAdmin}
         albums={pagination.visible}
         onSort={handleSort}
         onDelete={handleDelete}

@@ -16,12 +16,14 @@ interface CatalogueTableProps {
   albums: MusicEntry[];
   onSort: (key: SortKey) => void;
   onDelete: (album: MusicEntry) => void;
+  isAdmin: boolean;
 }
 
 export const CatalogueTable = ({
   albums,
   onSort,
   onDelete,
+  isAdmin,
 }: CatalogueTableProps) => (
   <div className="table-container">
     <table>
@@ -49,10 +51,12 @@ export const CatalogueTable = ({
             <td>
               <div className="last-col-wrapper">
                 {album.releaseYear}
-                <DeleteButton
-                  label={`Delete ${album.artist} - ${album.album}`}
-                  onClick={() => onDelete(album)}
-                />
+                {isAdmin && (
+                  <DeleteButton
+                    label={`Delete ${album.artist} - ${album.album}`}
+                    onClick={() => onDelete(album)}
+                  />
+                )}
               </div>
             </td>
           </tr>

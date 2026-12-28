@@ -13,7 +13,6 @@ import { PrimaryButton } from "./components/ui/PrimaryButton";
 import { SearchBar } from "./components/ui/SearchBar";
 import { UserMessage } from "./components/ui/UserMessage";
 import { LoginForm } from "./components/auth/LoginForm";
-import { Box } from "@mui/material";
 import {
   LibraryMusicIcon,
   LibraryAddIcon,
@@ -89,14 +88,12 @@ const App = () => {
           icon={<LibraryMusicIcon />}
           onClick={() => showView("catalogue")}
         />
-        {view === "catalogue" && (
-          <Box className="admin-only">
-            <PrimaryButton
-              text="New entry"
-              icon={<LibraryAddIcon />}
-              onClick={() => setDisplayForm(true)}
-            />
-          </Box>
+        {view === "catalogue" && auth.isAdmin && (
+          <PrimaryButton
+            text="New entry"
+            icon={<LibraryAddIcon />}
+            onClick={() => setDisplayForm(true)}
+          />
         )}
 
         {auth.user ? (
@@ -136,11 +133,14 @@ const App = () => {
           <Catalogue
             key={search.query}
             albums={search.results}
+            isAdmin={auth.isAdmin}
             onDelete={albums.remove}
           />
         ))}
 
-      {!displayForm && view === "wishlist" && <Wishlist />}
+      {!displayForm && view === "wishlist" && (
+        <Wishlist isAdmin={auth.isAdmin} />
+      )}
     </>
   );
 };
