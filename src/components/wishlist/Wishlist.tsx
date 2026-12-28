@@ -13,6 +13,7 @@ import { DeleteButton } from "../ui/DeleteButton";
 import { SeeMoreButton } from "../ui/SeeMoreButton";
 import { AddIcon } from "../ui/icons";
 import { WishlistForm } from "./WishlistForm";
+import { Box } from "@mui/material";
 
 const SEARCH_FIELDS: (keyof WishlistEntry)[] = ["artist", "album"];
 
@@ -59,12 +60,14 @@ export const Wishlist = () => {
       <h1>Wishlist</h1>
       <p>A list of records I want to acquire.</p>
 
-      <PrimaryButton
-        text="Add new entry"
-        icon={<AddIcon />}
-        onClick={() => setDisplayForm(true)}
-      />
-      {displayForm && <WishlistForm onSubmit={handleAdd} />}
+      <Box className="admin-only">
+        <PrimaryButton
+          text="Add new entry"
+          icon={<AddIcon />}
+          onClick={() => setDisplayForm(true)}
+        />
+        {displayForm && <WishlistForm onSubmit={handleAdd} />}
+      </Box>
 
       <SearchBar
         label="Search wishlist..."

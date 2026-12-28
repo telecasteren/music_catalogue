@@ -13,3 +13,5 @@ export type WishlistEntry = {
 };
 
 export type NewEntry<T extends { id: number }> = Omit<T, "id">;
+
+export type AuthUser = { username: string; role: "USER" | "ADMIN" };

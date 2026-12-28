@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "./hooks/useAuth";
 import type { MusicEntry, NewEntry } from "./types";
 import { albumsApi } from "./api";
 import { byArtist } from "./lib/sort";
@@ -11,6 +12,8 @@ import { Wishlist } from "./components/wishlist/Wishlist";
 import { PrimaryButton } from "./components/ui/PrimaryButton";
 import { SearchBar } from "./components/ui/SearchBar";
 import { UserMessage } from "./components/ui/UserMessage";
+import { LoginForm } from "./components/auth/LoginForm";
+import { Box } from "@mui/material";
 import {
   LibraryMusicIcon,
   LibraryAddIcon,
@@ -27,11 +30,33 @@ const SEARCH_FIELDS: (keyof MusicEntry)[] = [
 ];
 
 const App = () => {
+  const [displayLogin, setDisplayLogin] = useState(false);
+  const auth = useAuth();
+
   const [view, setView] = useState<View>("catalogue");
   const [displayForm, setDisplayForm] = useState(false);
   const albums = useResource(albumsApi, byArtist);
   const search = useSearch(albums.items, SEARCH_FIELDS);
   const { message, showSuccess, showError } = useFlashMessage();
+
+  const handleLogin = async (username: string, password: string) => {
+    try {
+      await auth.login(username, password);
+      setDisplayLogin(false);
+      showSuccess("Logged in.");
+    } catch (error) {
+      showError((error as Error).message);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await auth.logout();
+      showSuccess("Logged out.");
+    } catch (error) {
+      showError(`Error logging out: ${(error as Error).message}`);
+    }
+  };
 
   const showView = (next: View) => {
     setDisplayForm(false);
@@ -53,14 +78,6 @@ const App = () => {
     <>
       <h1>GrammoFon</h1>
 
-      {view === "catalogue" && (
-        <SearchBar
-          label="Search catalogue..."
-          query={search.query}
-          onSearch={search.setQuery}
-        />
-      )}
-
       <div className="action-options">
         <PrimaryButton
           text="Wishlist"
@@ -73,13 +90,36 @@ const App = () => {
           onClick={() => showView("catalogue")}
         />
         {view === "catalogue" && (
+          <Box className="admin-only">
+            <PrimaryButton
+              text="New entry"
+              icon={<LibraryAddIcon />}
+              onClick={() => setDisplayForm(true)}
+            />
+          </Box>
+        )}
+
+        {auth.user ? (
+          <PrimaryButton text="Log out" onClick={handleLogout} />
+        ) : (
           <PrimaryButton
-            text="New entry"
-            icon={<LibraryAddIcon />}
-            onClick={() => setDisplayForm(true)}
+            text="Log in"
+            onClick={() => setDisplayLogin(!displayLogin)}
           />
         )}
       </div>
+
+      {message && <UserMessage {...message} />}
+      {displayLogin && <LoginForm onSubmit={handleLogin} />}
+      {displayForm && <MusicForm onSubmit={handleAddAlbum} />}
+
+      {view === "catalogue" && (
+        <SearchBar
+          label="Search catalogue..."
+          query={search.query}
+          onSearch={search.setQuery}
+        />
+      )}
 
       {albums.error && (
         <UserMessage
@@ -87,9 +127,6 @@ const App = () => {
           isSuccess={false}
         />
       )}
-      {message && <UserMessage {...message} />}
-
-      {displayForm && <MusicForm onSubmit={handleAddAlbum} />}
 
       {!displayForm &&
         view === "catalogue" &&

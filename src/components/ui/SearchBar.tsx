@@ -13,7 +13,7 @@ export const SearchBar = ({ label, query, onSearch }: SearchBarProps) => {
   const [draft, setDraft] = useState(query);
   const canClear = query !== "" && draft === query;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const next = canClear ? "" : draft;
     setDraft(next);

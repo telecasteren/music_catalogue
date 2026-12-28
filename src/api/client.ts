@@ -1,6 +1,9 @@
 import type { NewEntry } from "../types";
 
-const request = async <T>(path: string, init?: RequestInit): Promise<T> => {
+export const request = async <T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> => {
   const response = await fetch(path, {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
