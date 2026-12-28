@@ -1,4 +1,4 @@
-import { HttpError } from "./errors";
+import { HttpError } from "./errors.js";
 
 type Entry = { artist: string; album: string };
 

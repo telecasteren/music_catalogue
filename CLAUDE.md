@@ -3,11 +3,11 @@
 A personal vinyl catalogue and wishlist.
 
 - Frontend: React 19, Vite, MUI (`src/`). Deployed to Netlify, which proxies `/albums` and `/wishlist` to the backend (`netlify.toml`).
-- Backend: Express 5, Prisma 6, Neon Postgres (`server/`). Deployed to Render.
+- Backend: Express 5, Prisma 7, Neon Postgres (`server/`, ES modules). Deployed to Render.
 
 ## Commands
 
-The root uses **pnpm 10.32.1** (pinned via `packageManager`). `server/` uses **npm** and has its own `package-lock.json`.
+Node 24 (`.nvmrc`). The root uses **pnpm 10.32.1** (pinned via `packageManager`). `server/` uses **npm** and has its own `package-lock.json`.
 
 - `pnpm dev:all`: frontend on :5173 and backend on :4000
 - `pnpm lint`, `pnpm format`, `pnpm format:check`, `pnpm build`
@@ -48,4 +48,6 @@ server/src/
 - Express 5 forwards errors from async handlers. Routes `throw new HttpError(status, message)` and `errorHandler` maps them. `errorHandler` must keep all 4 parameters, because that's how Express recognises an error handler.
 - The frontend shows the server's `{ error }` message to users, so keep it readable.
 - A new API endpoint needs a Vite proxy entry (`vite.config.ts`) and a Netlify redirect (`netlify.toml`).
-- `server/generated/prisma` is generated code; don't edit it. `server/src/prisma.ts` and `server/previousPrisma.ts` are drafts for the Prisma 7 migration: see `docs/prisma-7-migration.md`.
+- `server/src/generated/prisma` is generated and not in git; don't edit it. Run `npx prisma generate` in `server/` after a fresh install or schema change (`migrate dev` doesn't).
+- Relative imports in `server/` need a `.js` extension. `tsx` (dev) tolerates a missing one; `npm run build` doesn't.
+- `server/.env` points at the production database. Don't run write tests against it.

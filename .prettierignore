@@ -1,4 +1,4 @@
-server/generated
+server/src/generated
 server/prisma/migrations
 pnpm-lock.yaml
 server/package-lock.json

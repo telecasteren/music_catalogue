@@ -47,6 +47,13 @@ Backend
 
 ## Run
 
+Requires Node 24 (`nvm use`). After a fresh install, generate the Prisma client:
+
+```bash
+cd server
+npx prisma generate
+```
+
 From the project root you can start both `Backend` and `Frontend` by running
 
 ```bash
@@ -77,10 +84,10 @@ npm run dev
 
 ## Prisma ORM
 
-To import and use the Prisma client, import it from the generated folder
+To use the Prisma client, import the shared instance from `server/src/db.ts`
 
 ```ts
-import { PrismaClient } from "../generated/prisma/client";
+import { prisma } from "./db.js";
 ```
 
 See [prisma schema](server/prisma/schema.prisma)
@@ -110,6 +117,7 @@ Create a new model in [schema](./server/prisma/schema.prisma) and migrate it to 
 ```bash
 cd server
 npx prisma migrate dev --name add-newtablename
+npx prisma generate
 ```
 
 If a new endpoint is created, configure a proxy for it in [vite.config](vite.config.ts) so it's forwarded to the backend URL.
@@ -120,6 +128,7 @@ After you've made the adjustments in the table(s) in [schema](./server/prisma/sc
 
 ```bash
 cd server
+npx prisma migrate dev --name describe-your-change
 npx prisma generate
 ```
 
@@ -132,6 +141,7 @@ To remove models, tables and deleting the data, do the following:
 
 ```bash
 npx prisma migrate dev --name drop-tablename
+npx prisma generate
 ```
 
 **!NOTE!** The data will then be permanently deleted.
