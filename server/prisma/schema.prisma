@@ -12,7 +12,7 @@ generator client {
 }
 
 model Album {
-  id          Int     @id @default(autoincrement())
+  id          Int      @id @default(autoincrement())
   addedDate   DateTime @default(now())
   artist      String
   album       String
@@ -24,10 +24,31 @@ model Album {
 }
 
 model WishList {
-  id      Int     @id @default(autoincrement())
-  artist  String
-  album   String
+  id     Int    @id @default(autoincrement())
+  artist String
+  album  String
 
   @@index([artist])
   @@index([album])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  sessions     Session[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  expiresAt DateTime
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/errors.js";
 import { parseEntry, parseId, sameEntry } from "../lib/entries.js";
+import { requireAdmin } from "../lib/requireAdmin.js";
 
 const router = Router();
 
@@ -12,7 +13,7 @@ router.get("/", async (_req, res) => {
   res.json(albums);
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   const entry = parseEntry(req.body);
   const { genre, releaseYear } = req.body;
   if (typeof genre !== "string" || !Number.isInteger(releaseYear)) {
@@ -29,7 +30,7 @@ router.post("/", async (req, res) => {
   res.status(201).json(album);
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete<{ id: string }>("/:id", requireAdmin, async (req, res) => {
   await prisma.album.delete({ where: { id: parseId(req.params.id) } });
   res.json({ message: "Album deleted" });
 });

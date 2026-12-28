@@ -23,6 +23,12 @@
   force = true
 
 [[redirects]]
+  from = "/auth/*"
+  to = "https://music-catalogue-api.onrender.com/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

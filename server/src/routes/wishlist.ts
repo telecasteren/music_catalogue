@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/errors.js";
 import { parseEntry, parseId, sameEntry } from "../lib/entries.js";
+import { requireAdmin } from "../lib/requireAdmin.js";
 
 const router = Router();
 
@@ -12,7 +13,7 @@ router.get("/", async (_req, res) => {
   res.json(wishlist);
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireAdmin, async (req, res) => {
   const entry = parseEntry(req.body);
 
   if (await prisma.wishList.findFirst({ where: sameEntry(entry) })) {
@@ -23,7 +24,7 @@ router.post("/", async (req, res) => {
   res.status(201).json(item);
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete<{ id: string }>("/:id", requireAdmin, async (req, res) => {
   await prisma.wishList.delete({ where: { id: parseId(req.params.id) } });
   res.json({ message: "Album deleted from wishlist" });
 });

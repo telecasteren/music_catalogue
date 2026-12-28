@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      "/auth": "http://localhost:4000",
       "/albums": "http://localhost:4000",
       "/wishlist": "http://localhost:4000",
     },
