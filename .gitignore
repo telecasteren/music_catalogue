@@ -23,3 +23,7 @@ server/.env
 *.njsproj
 *.sln
 *.sw?
+
+# local files
+docs/
+TODO.md

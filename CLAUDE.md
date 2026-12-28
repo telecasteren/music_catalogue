@@ -50,4 +50,4 @@ server/src/
 - A new API endpoint needs a Vite proxy entry (`vite.config.ts`) and a Netlify redirect (`netlify.toml`).
 - `server/src/generated/prisma` is generated and not in git; don't edit it. Run `npx prisma generate` in `server/` after a fresh install or schema change (`migrate dev` doesn't).
 - Relative imports in `server/` need a `.js` extension. `tsx` (dev) tolerates a missing one; `npm run build` doesn't.
-- `server/.env` points at the production database. Don't run write tests against it.
+- `server/.env` points at the Neon `dev` branch. Production's `DATABASE_URL` is set in Render; never put it in `.env`.

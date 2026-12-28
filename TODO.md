@@ -3,7 +3,8 @@
 ### General
 
 - Create standard import path rules using '@' imports
-- Update README
+- Rate limiting to login
+- Remove open cors()
 
 ### Later upgrades
 
