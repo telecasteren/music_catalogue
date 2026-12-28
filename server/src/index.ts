@@ -1,9 +1,9 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-import albumRoutes from "./routes/albums";
-import wishlistRoutes from "./routes/wishlist";
-import { errorHandler } from "./lib/errors";
+import albumRoutes from "./routes/albums.js";
+import wishlistRoutes from "./routes/wishlist.js";
+import { errorHandler } from "./lib/errors.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;

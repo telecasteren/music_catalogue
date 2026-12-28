@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { prisma } from "../db";
-import { HttpError } from "../lib/errors";
-import { parseEntry, parseId, sameEntry } from "../lib/entries";
+import { prisma } from "../db.js";
+import { HttpError } from "../lib/errors.js";
+import { parseEntry, parseId, sameEntry } from "../lib/entries.js";
 
 const router = Router();
 

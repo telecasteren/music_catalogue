@@ -1,5 +1,4 @@
-import { PrismaClient } from "../generated/prisma/client";
-const prisma = new PrismaClient();
+import { prisma } from "../src/db.js";
 
 const deleteAlbums = async () => {
   try {
@@ -16,4 +15,4 @@ const deleteAlbums = async () => {
 deleteAlbums();
 
 // Run from server folder
-// npx ts-node scripts/delete-albums.ts
+// npx tsx scripts/delete-albums.ts
