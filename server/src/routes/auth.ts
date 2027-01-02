@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../db.js";
+import { rateLimit } from "express-rate-limit";
 import { HttpError } from "../lib/errors.js";
 import { verifyPassword } from "../lib/password.js";
 import {
@@ -10,7 +11,17 @@ import {
 
 const router = Router();
 
-router.post("/login", async (req, res) => {
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 900k ms
+  limit: 5,
+  skipSuccessfulRequests: true,
+  keyGenerator: () => "login",
+  message: {
+    error: "Too many failed login attempts. Try again in 15 minutes.",
+  },
+});
+
+router.post("/login", loginLimiter, async (req, res) => {
   const { username, password } = req.body ?? {};
 
   if (typeof username !== "string" || typeof password !== "string") {
